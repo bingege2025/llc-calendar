@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLC Annual Maintenance Calendar — Free Generator</title>
+<meta name="description" content="Generate your personalized US LLC annual maintenance calendar with reminders for Form 5472, state reports, franchise tax, and more. Free .ics download.">
+<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <h1>LLC Annual Maintenance Calendar</h1>
+    <p class="subtitle">Never miss a filing deadline. Generate your personalized calendar with all federal and state requirements — free.</p>
+    <div class="trust-badges">
+      <span>🔒 Runs in your browser</span>
+      <span>📋 Sources linked to official .gov pages</span>
+      <span>⚖️ Not legal advice</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="form-section" id="formSection">
+    <h2>Generate Your Calendar</h2>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="state">State of Formation</label>
+        <select id="state" required>
+          <option value="">Select your state…</option>
+          <optgroup label="Most common for non-residents">
+            <option value="DE">Delaware</option>
+            <option value="WY">Wyoming</option>
+            <option value="NM">New Mexico</option>
+            <option value="NV">Nevada</option>
+          </optgroup>
+          <optgroup label="Other states">
+            <option value="TX">Texas</option>
+            <option value="FL">Florida</option>
+            <option value="CA">California</option>
+            <option value="NY">New York</option>
+            <option value="CO">Colorado</option>
+            <option value="WA">Washington</option>
+            <option value="OR">Oregon</option>
+            <option value="AZ">Arizona</option>
+            <option value="UT">Utah</option>
+            <option value="MT">Montana</option>
+            <option value="SD">South Dakota</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="formationDate">LLC Formation Date</label>
+        <input type="month" id="formationDate" required>
+        <span class="hint">Month and year you filed your Articles of Organization</span>
+      </div>
+
+      <div class="field full-width">
+        <label class="checkbox-label">
+          <input type="checkbox" id="foreignOwned">
+          <span>I am a non-US resident with a foreign-owned single-member LLC</span>
+        </label>
+        <span class="hint">If checked, we'll add Form 5472 and pro forma 1120 reminders</span>
+      </div>
+    </div>
+
+    <button type="button" id="generateBtn" class="btn-primary">Generate Calendar →</button>
+  </section>
+
+  <section class="results-section" id="resultsSection" style="display:none;">
+    <div class="results-header">
+      <h2>Your Maintenance Calendar</h2>
+      <div class="results-actions">
+        <button id="downloadIcs" class="btn-secondary">📅 Download .ics</button>
+        <button id="printView" class="btn-secondary">🖨️ Print View</button>
+      </div>
+    </div>
+
+    <div class="summary-box" id="summaryBox"></div>
+
+    <div class="calendar-list" id="calendarList"></div>
+
+    <div class="disclaimer-box">
+      <strong>⚖️ Disclaimer:</strong> This calendar is for informational purposes only. Deadlines and requirements change. Always verify with official sources. This is not legal or tax advice. <a href="https://www.irs.gov/instructions/i5472" target="_blank" rel="noopener">IRS Form 5472</a> · <a href="https://www.fincen.gov/boi" target="_blank" rel="noopener">FinCEN BOI</a>
+    </div>
+
+    <div class="premium-cta" id="premiumCta">
+      <h3>📦 LLC Maintenance Calendar Pack — $9</h3>
+      <p>Get everything in one download:</p>
+      <ul>
+        <li>✅ .ics calendar file — import to Google / Apple Calendar</li>
+        <li>✅ PDF checklist — print and keep with your business docs</li>
+        <li>✅ Notion & Obsidian templates — track everything in your PKM</li>
+        <li>✅ Official links cheat sheet — direct links to every .gov page you need</li>
+      </ul>
+      <button class="btn-primary" id="buyBtn">Buy for $9 →</button>
+      <p class="small" id="buyCounter" style="display:none;"></p>
+      <p class="small">One-time purchase. No subscription. 100% local — nothing stored on our servers.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="container">
+  <p>© 2026 · Not affiliated with any government agency · <a href="https://github.com/bingege2025" target="_blank" rel="noopener">Built by a fellow indie hacker</a></p>
+</footer>
+
+<script src="state-data.js"></script>
+<script src="calendar-engine.js"></script>
+<script src="ics-generator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
