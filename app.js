@@ -170,9 +170,8 @@ function trackBuyClick() {
   localStorage.setItem(BUY_STORAGE_KEY, JSON.stringify(data));
 
   // Send to Formspree (replace FORM_ID with your actual form ID)
-  const FORMSPREE_ID = "YOUR_FORM_ID"; // ← 改这里
-  if (FORMSPREE_ID !== "YOUR_FORM_ID") {
-    fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+  const FORMSPREE_ID = "xlgywrqy";
+  fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -184,7 +183,6 @@ function trackBuyClick() {
         page: window.location.href
       })
     }).catch(() => {}); // silently fail — don't block user
-  }
 
   return data;
 }
