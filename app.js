@@ -31,6 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     currentEvents = generateCalendar(stateCode, formationDate, isForeignOwned);
     renderResults(stateCode, currentEvents, isForeignOwned);
+    trackEvent("calendar_generated", {
+      state: stateCode,
+      formationDate,
+      foreignOwned: isForeignOwned,
+      deadlineCount: currentEvents.length
+    });
 
     formSection.style.display = "none";
     resultsSection.style.display = "block";
@@ -43,11 +49,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const ics = generateICS(currentEvents, stateName);
     const filename = `llc-calendar-${currentStateCode.toLowerCase()}.ics`;
     downloadICS(ics, filename);
+    trackEvent("ics_downloaded", {
+      state: currentStateCode,
+      deadlineCount: currentEvents.length,
+      filename
+    });
   });
 
   printViewBtn.addEventListener("click", () => {
+    trackEvent("print_view_clicked", {
+      state: currentStateCode,
+      deadlineCount: currentEvents.length
+    });
     window.print();
   });
+
+  initInterestForm();
+  initBuyButton();
+  initBuyCounter();
 });
 
 function renderResults(stateCode, events, isForeignOwned) {
@@ -134,7 +153,10 @@ function renderResults(stateCode, events, isForeignOwned) {
   const premiumCta = document.getElementById("premiumCta");
   if (isForeignOwned) {
     premiumCta.querySelector("p").textContent =
-      "As a foreign-owned LLC, Form 5472 is your most critical filing. Miss it and the IRS penalty starts at $25,000. This pack helps you stay on top of it:";
+      "As a foreign-owned LLC, Form 5472 is your most critical filing. IRS instructions list a $25,000 penalty for missing or improperly filing it. This pack would help you stay on top of it:";
+  } else {
+    premiumCta.querySelector("p").textContent =
+      "We are testing demand before opening checkout. Join the early access list if you would pay for the full pack:";
   }
 }
 
@@ -147,8 +169,42 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// --- Buy button click tracking ---
+// --- Demand validation tracking ---
 const BUY_STORAGE_KEY = "llc_calendar_buy_clicks";
+const EVENT_STORAGE_KEY = "llc_calendar_events";
+const FORMSPREE_ID = "xlgywrqy";
+
+function getTrackingContext() {
+  return {
+    state: document.getElementById("state")?.value || "unknown",
+    foreignOwned: document.getElementById("foreignOwned")?.checked || false,
+    page: window.location.href,
+    timestamp: new Date().toISOString()
+  };
+}
+
+function trackEvent(eventName, details = {}) {
+  const payload = {
+    event: eventName,
+    ...getTrackingContext(),
+    ...details
+  };
+
+  try {
+    const stored = localStorage.getItem(EVENT_STORAGE_KEY);
+    const events = stored ? JSON.parse(stored) : [];
+    events.push(payload);
+    localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(events.slice(-200)));
+  } catch (_) {}
+
+  fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+
+  return payload;
+}
 
 function trackBuyClick() {
   let data = { total: 0, clicks: [] };
@@ -168,36 +224,46 @@ function trackBuyClick() {
   if (data.clicks.length > 100) data.clicks = data.clicks.slice(-100);
 
   localStorage.setItem(BUY_STORAGE_KEY, JSON.stringify(data));
-
-  // Send to Formspree (replace FORM_ID with your actual form ID)
-  const FORMSPREE_ID = "xlgywrqy";
-  fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event: "buy_click",
-        state: document.getElementById("state")?.value || "unknown",
-        foreignOwned: document.getElementById("foreignOwned")?.checked || false,
-        totalClicks: data.total,
-        timestamp: new Date().toISOString(),
-        page: window.location.href
-      })
-    }).catch(() => {}); // silently fail — don't block user
+  trackEvent("paid_pack_interest_clicked", { totalClicks: data.total, price: 9 });
 
   return data;
 }
 
-const buyBtn = document.getElementById("buyBtn");
-if (buyBtn) {
+function initBuyButton() {
+  const buyBtn = document.getElementById("buyBtn");
+  if (!buyBtn) return;
+
   buyBtn.addEventListener("click", () => {
     const data = trackBuyClick();
     updateBuyCounter(data.total);
+    const emailInput = document.getElementById("interestEmail");
+    if (emailInput) emailInput.focus();
     alert(
-      `Thanks for your interest! 🔥\n\n` +
-      `This confirms demand — you're buyer #${data.total}.\n\n` +
-      `Purchase flow is coming soon. We'll reach out at the email you provide when it's ready.\n\n` +
-      `In the meantime, the free calendar and .ics download work right now.`
+      `Thanks for your interest.\n\n` +
+      `This records you as interested visitor #${data.total}.\n\n` +
+      `Leave your email below if you want to be notified when checkout is ready.`
     );
+  });
+}
+
+function initInterestForm() {
+  const form = document.getElementById("interestForm");
+  const emailInput = document.getElementById("interestEmail");
+  const message = document.getElementById("interestMessage");
+  if (!form || !emailInput || !message) return;
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+
+    if (!emailInput.checkValidity()) {
+      message.textContent = "Please enter a valid email.";
+      return;
+    }
+
+    trackEvent("waitlist_email_submitted", { email, priceInterest: 9 });
+    message.textContent = "You are on the waitlist. Thanks for helping validate the idea.";
+    emailInput.value = "";
   });
 }
 
@@ -205,12 +271,12 @@ function updateBuyCounter(total) {
   const counter = document.getElementById("buyCounter");
   if (counter && total > 0) {
     counter.style.display = "block";
-    counter.textContent = `🔥 ${total} ${total === 1 ? 'person' : 'people'} clicked Buy so far`;
+    counter.textContent = `${total} ${total === 1 ? 'person has' : 'people have'} clicked paid-pack interest so far`;
   }
 }
 
 // Show existing counter on page load
-(function initBuyCounter() {
+function initBuyCounter() {
   try {
     const stored = localStorage.getItem(BUY_STORAGE_KEY);
     if (stored) {
@@ -218,4 +284,4 @@ function updateBuyCounter(total) {
       updateBuyCounter(data.total);
     }
   } catch (_) {}
-})();
+}

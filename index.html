@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LLC Annual Maintenance Calendar — Free Generator</title>
-<meta name="description" content="Generate your personalized US LLC annual maintenance calendar with reminders for Form 5472, state reports, franchise tax, and more. Free .ics download.">
+<title>Free LLC Compliance Calendar Generator</title>
+<meta name="description" content="Generate a free US LLC compliance calendar with reminders for Form 5472, annual reports, franchise tax, registered agent renewal, and more. Download a .ics file for Google, Apple, or Outlook Calendar.">
 <link rel="stylesheet" href="styles.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,12 +14,12 @@
 
 <header class="hero">
   <div class="container">
-    <h1>LLC Annual Maintenance Calendar</h1>
-    <p class="subtitle">Never miss a filing deadline. Generate your personalized calendar with all federal and state requirements — free.</p>
+    <h1>Free LLC Compliance Calendar</h1>
+    <p class="subtitle">Generate a personalized LLC deadline calendar, then download a .ics file for Google, Apple, or Outlook Calendar.</p>
     <div class="trust-badges">
-      <span>🔒 Runs in your browser</span>
-      <span>📋 Sources linked to official .gov pages</span>
-      <span>⚖️ Not legal advice</span>
+      <span>Runs in your browser</span>
+      <span>Official sources linked</span>
+      <span>Not legal or tax advice</span>
     </div>
   </div>
 </header>
@@ -70,15 +70,15 @@
       </div>
     </div>
 
-    <button type="button" id="generateBtn" class="btn-primary">Generate Calendar →</button>
+    <button type="button" id="generateBtn" class="btn-primary">Generate Calendar</button>
   </section>
 
   <section class="results-section" id="resultsSection" style="display:none;">
     <div class="results-header">
       <h2>Your Maintenance Calendar</h2>
       <div class="results-actions">
-        <button id="downloadIcs" class="btn-secondary">📅 Download .ics</button>
-        <button id="printView" class="btn-secondary">🖨️ Print View</button>
+        <button id="downloadIcs" class="btn-secondary">Download .ics</button>
+        <button id="printView" class="btn-secondary">Print View</button>
       </div>
     </div>
 
@@ -87,21 +87,29 @@
     <div class="calendar-list" id="calendarList"></div>
 
     <div class="disclaimer-box">
-      <strong>⚖️ Disclaimer:</strong> This calendar is for informational purposes only. Deadlines and requirements change. Always verify with official sources. This is not legal or tax advice. <a href="https://www.irs.gov/instructions/i5472" target="_blank" rel="noopener">IRS Form 5472</a> · <a href="https://www.fincen.gov/boi" target="_blank" rel="noopener">FinCEN BOI</a>
+      <strong>Disclaimer:</strong> This calendar is for informational purposes only. Deadlines and requirements change. Always verify with official sources. This is not legal or tax advice. Last reviewed: July 6, 2026. <a href="https://www.irs.gov/instructions/i5472" target="_blank" rel="noopener">IRS Form 5472</a> · <a href="https://www.fincen.gov/boi" target="_blank" rel="noopener">FinCEN BOI</a>
     </div>
 
     <div class="premium-cta" id="premiumCta">
-      <h3>📦 LLC Maintenance Calendar Pack — $9</h3>
-      <p>Get everything in one download:</p>
+      <h3>LLC Maintenance Pack — $9 early access</h3>
+      <p>We are testing demand before opening checkout. Join the early access list if you would pay for the full pack:</p>
       <ul>
-        <li>✅ .ics calendar file — import to Google / Apple Calendar</li>
-        <li>✅ PDF checklist — print and keep with your business docs</li>
-        <li>✅ Notion & Obsidian templates — track everything in your PKM</li>
-        <li>✅ Official links cheat sheet — direct links to every .gov page you need</li>
+        <li>.ics calendar file for Google, Apple, and Outlook Calendar</li>
+        <li>PDF checklist to keep with your business docs</li>
+        <li>Notion and Obsidian templates for deadline tracking</li>
+        <li>Official links cheat sheet for state and federal pages</li>
       </ul>
-      <button class="btn-primary" id="buyBtn">Buy for $9 →</button>
+      <button class="btn-primary" id="buyBtn">I would pay $9</button>
+      <form class="interest-form" id="interestForm">
+        <label for="interestEmail">Get notified when checkout is ready</label>
+        <div class="interest-row">
+          <input type="email" id="interestEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+          <button type="submit" class="btn-secondary">Join waitlist</button>
+        </div>
+        <p class="small" id="interestMessage" aria-live="polite"></p>
+      </form>
       <p class="small" id="buyCounter" style="display:none;"></p>
-      <p class="small">One-time purchase. No subscription. 100% local — nothing stored on our servers.</p>
+      <p class="small">One-time purchase idea. No subscription planned for this pack. The free calendar generator still works now.</p>
     </div>
   </section>
 </main>
