@@ -1,14 +1,18 @@
-// Main app logic
+// Main app logic — VPS Expiry Guardian style: user-in-control calendar
 
 document.addEventListener("DOMContentLoaded", () => {
   const formSection = document.getElementById("formSection");
   const resultsSection = document.getElementById("resultsSection");
   const generateBtn = document.getElementById("generateBtn");
   const downloadIcsBtn = document.getElementById("downloadIcs");
+  const downloadJsonBtn = document.getElementById("downloadJson");
   const printViewBtn = document.getElementById("printView");
   const stateSelect = document.getElementById("state");
   const formationDateInput = document.getElementById("formationDate");
   const foreignOwnedCheck = document.getElementById("foreignOwned");
+  const fiscalYearSelect = document.getElementById("fiscalYear");
+  const hasExtensionCheck = document.getElementById("hasExtension");
+  const customDatesInput = document.getElementById("customDates");
 
   let currentEvents = [];
   let currentStateCode = "";
@@ -28,13 +32,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     currentStateCode = stateCode;
     const isForeignOwned = foreignOwnedCheck.checked;
+    const customDates = parseCustomDates(customDatesInput.value);
 
-    currentEvents = generateCalendar(stateCode, formationDate, isForeignOwned);
+    const options = {
+      fiscalYear: fiscalYearSelect.value,
+      hasExtension: hasExtensionCheck.checked,
+      customDates: customDates
+    };
+
+    currentEvents = generateCalendar(stateCode, formationDate, isForeignOwned, options);
     renderResults(stateCode, currentEvents, isForeignOwned);
     trackEvent("calendar_generated", {
       state: stateCode,
       formationDate,
       foreignOwned: isForeignOwned,
+      fiscalYear: options.fiscalYear,
+      hasExtension: options.hasExtension,
+      customDateCount: customDates.length,
       deadlineCount: currentEvents.length
     });
 
@@ -53,6 +67,35 @@ document.addEventListener("DOMContentLoaded", () => {
       state: currentStateCode,
       deadlineCount: currentEvents.length,
       filename
+    });
+  });
+
+  downloadJsonBtn.addEventListener("click", () => {
+    if (currentEvents.length === 0) return;
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      state: currentStateCode,
+      stateName: STATE_DATA[currentStateCode]?.name || currentStateCode,
+      events: currentEvents.map(e => ({
+        title: e.title,
+        category: e.category,
+        description: e.description,
+        dueDate: e.dueDate.toISOString().split("T")[0],
+        cost: e.cost,
+        url: e.url,
+        severity: e.severity
+      }))
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `llc-calendar-${currentStateCode.toLowerCase()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    trackEvent("json_backup_downloaded", {
+      state: currentStateCode,
+      deadlineCount: currentEvents.length
     });
   });
 
@@ -130,11 +173,20 @@ function renderResults(stateCode, events, isForeignOwned) {
         info: "🔵"
       };
 
+      // Show badge for reference vs custom
+      let badgeHtml = "";
+      if (event.isReference) {
+        badgeHtml = '<span class="ref-badge">⚠️ reference date — verify</span>';
+      } else if (event.isCustom) {
+        badgeHtml = '<span class="custom-badge">✅ your date</span>';
+      }
+
       item.innerHTML = `
         <div class="calendar-item-header">
           <span class="severity-icon">${severityIcons[event.severity] || "⚪"}</span>
           <span class="calendar-item-date">${dateStr}</span>
           <span class="calendar-item-category">${event.category}</span>
+          ${badgeHtml}
         </div>
         <h4>${event.title}</h4>
         <p>${event.description}</p>
@@ -149,11 +201,11 @@ function renderResults(stateCode, events, isForeignOwned) {
     calendarList.appendChild(yearBlock);
   });
 
-  // Premium CTA: show 5472 urgency if applicable
+  // CTA: show 5472 urgency if applicable
   const premiumCta = document.getElementById("premiumCta");
   if (isForeignOwned) {
     premiumCta.querySelector("p").textContent =
-      "As a foreign-owned LLC, Form 5472 is your most critical filing. IRS instructions list a $25,000 penalty for missing or improperly filing it. This pack would help you stay on top of it:";
+      "Foreign-owned LLCs have Form 5472 as their most critical annual filing. The penalty for missing it starts at $25,000. This pack helps you stay on top of it:";
   } else {
     premiumCta.querySelector("p").textContent =
       "We are testing demand before opening checkout. Join the early access list if you would pay for the full pack:";
@@ -220,7 +272,6 @@ function trackBuyClick() {
     foreignOwned: document.getElementById("foreignOwned")?.checked || false
   });
 
-  // Keep only last 100 entries to avoid bloat
   if (data.clicks.length > 100) data.clicks = data.clicks.slice(-100);
 
   localStorage.setItem(BUY_STORAGE_KEY, JSON.stringify(data));
@@ -240,8 +291,8 @@ function initBuyButton() {
     if (emailInput) emailInput.focus();
     alert(
       `Thanks for your interest.\n\n` +
-      `This records you as interested visitor #${data.total}.\n\n` +
-      `Leave your email below if you want to be notified when checkout is ready.`
+      `You are interested visitor #${data.total}.\n\n` +
+      `Leave your email below to be notified when checkout opens.`
     );
   });
 }
@@ -275,7 +326,6 @@ function updateBuyCounter(total) {
   }
 }
 
-// Show existing counter on page load
 function initBuyCounter() {
   try {
     const stored = localStorage.getItem(BUY_STORAGE_KEY);

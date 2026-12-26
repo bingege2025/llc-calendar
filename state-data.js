@@ -1,7 +1,7 @@
 // State-specific filing rules for US LLCs
-// Key sources: state Secretary of State websites, IRS, FinCEN
-// Last updated: 2026-06-29
-// ⚠️ Always verify with official sources before relying on this data.
+// Key sources: state Secretary of State websites, IRS
+// Last updated: 2026-07-15
+// ⚠️ These are reference data for common scenarios only. Always verify with official sources.
 
 const STATE_DATA = {
   DE: {
@@ -36,7 +36,7 @@ const STATE_DATA = {
       name: "Biennial Report (Corporations only)",
       dueDay: null,
       dueMonth: null,
-      description: "New Mexico does NOT require LLCs to file annual reports. Corporations file biennially on the 15th day of the 4th month after fiscal year end.",
+      description: "New Mexico does NOT require LLCs to file annual reports. Corporations file biennially.",
       url: "https://www.sos.nm.gov/business-services/",
       cost: "N/A for LLCs"
     },
@@ -87,7 +87,7 @@ const STATE_DATA = {
     annualReport: {
       name: "Annual Franchise Tax + Statement of Information",
       dueDay: 15,
-      dueMonth: 4, // April 15 (franchise tax), SOI due anniversary month
+      dueMonth: 4, // April 15 (franchise tax)
       description: "California: $800 minimum Franchise Tax due April 15. Statement of Information due by end of anniversary month.",
       url: "https://www.ftb.ca.gov/file/business/",
       cost: "$800 minimum franchise tax + $20 SOI"
@@ -201,14 +201,14 @@ const STATE_DATA = {
   }
 };
 
-// Federal obligations that apply regardless of state
+// Federal reference obligations (common scenarios only — verify your own situation)
 const FEDERAL_OBLIGATIONS = [
   {
     id: "5472",
     name: "Form 5472 + pro forma 1120",
     description: "IRS Form 5472 — required for foreign-owned single-member LLCs. Filed together with pro forma Form 1120. Reports transactions between the LLC and its foreign owner or related parties.",
     dueDay: 15,
-    dueMonth: 4, // April 15
+    dueMonth: 4, // April 15 (reference — may be Oct 15 if extended)
     condition: "foreignOwned",
     url: "https://www.irs.gov/instructions/i5472",
     cost: "Penalty: $25,000+ for failure to file",
@@ -242,7 +242,7 @@ const FEDERAL_OBLIGATIONS = [
 const REGISTERED_AGENT_REMINDER = {
   id: "registered-agent",
   name: "Registered Agent Renewal",
-  description: "Your registered agent service typically renews annually on the anniversary of when you signed up. Check your agent's billing date — common agents are Northwest, LegalZoom, ZenBusiness, Wyoming Registered Agent Services.",
+  description: "Your registered agent service typically renews annually on the anniversary of when you signed up. Check your agent's billing date — common agents are Northwest, LegalZoom, ZenBusiness.",
   condition: "all",
   cost: "Typically $50–$150/year",
   severity: "warning"
